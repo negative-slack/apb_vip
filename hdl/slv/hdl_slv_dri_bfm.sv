@@ -14,15 +14,16 @@ interface hdl_slv_dri_bfm (
     input apb_pselx_t PSELX,  // slave select, when asserted indicates the start of the transaction
     input bit PENABLE,  // low indicates the first cycle of the transaction (setup state
     input apb_addr_t PADDR,  // address to write to or read from
-    input pwrite_enum PWRITE,  // 0: read, 1: write
+    input bit PWRITE,  // 0: read, 1: write
+    input apb_pprot_t PPROT,  // protection type of the transaction
+
     input apb_data_t PWDATA,  // write data value
-    input apb_strb_t PSTRB,  // write strobe; indicates which byte lane to update during a write transaction (16 diff choice)
-    input apb_pprot_t PPROT  // protection type of the transaction
+    input apb_strb_t PSTRB  // write strobe; indicates which byte lane to update during a write transaction (16 diff choice)
 );
 
   //////////////////////////////////////////////////////////////////////////////
   // Variable: a hvl_slv_dri_proxy_hndl
-  // Description : Creating the handle for the hvl_mst_proxy_driver
+  // Description : Creating the handle for the hvl_slv_dri_proxy
   hvl_slv_dri_proxy hvl_slv_dri_proxy_hndl;
   //////////////////////////////////////////////////////////////////////////////
 
@@ -55,13 +56,12 @@ interface hdl_slv_dri_bfm (
     req.pselq  = PSELX;
     req.paddr  = PADDR;
     req.pwrite = PWRITE;
+    req.pprot  = PPROT;
 
     if (PWRITE == WRITE) begin  // it is a write transaction, so we need to drive PWDATA and PSTRB
       req.pwdata = PWDATA;
       req.pstrb  = PSTRB;
     end
-
-    req.pprot = PPROT;
 
   endtask : wait_for_setup_state
 
@@ -72,12 +72,12 @@ interface hdl_slv_dri_bfm (
               UVM_MEDIUM);
 
     repeat (req.num_of_wait_states) begin
+      `uvm_info(get_full_name(), "WAIT STATE DETECTED", UVM_MEDIUM);
       @(posedge PCLK);
       PREADY <= 1'b0;
     end
-
     PREADY <= 1'b1;
-    `uvm_info(get_full_name(), "ACCESS STATE DETECTED", UVM_MEDIUM);
+
     `uvm_info(get_full_name(), $sformatf("PREADY: %0h", PREADY), UVM_MEDIUM);
 
     if (req.PWRITE == READ) begin

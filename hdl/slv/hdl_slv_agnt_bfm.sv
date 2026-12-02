@@ -19,9 +19,10 @@ module hdl_slv_agnt_bfm #(
       .PENABLE(hdl_slv_agnt_intf.PENABLE),
       .PADDR  (hdl_slv_agnt_intf.PADDR),
       .PWRITE (hdl_slv_agnt_intf.PWRITE),
-      .PWDATA (hdl_slv_agnt_intf.PWDATA),
-      .PSTRB  (hdl_slv_agnt_intf.PSTRB),
-      .PPROT  (hdl_slv_agnt_intf.PPROT)
+      .PPROT  (hdl_slv_agnt_intf.PPROT),
+
+      .PWDATA(hdl_slv_agnt_intf.PWDATA),
+      .PSTRB (hdl_slv_agnt_intf.PSTRB),
   );
 
   hdl_slv_mon_bfm hdl_slv_mon_bfm_hndl (
@@ -36,9 +37,11 @@ module hdl_slv_agnt_bfm #(
       .PENABLE(hdl_slv_agnt_intf.PENABLE),
       .PADDR  (hdl_slv_agnt_intf.PADDR),
       .PWRITE (hdl_slv_agnt_intf.PWRITE),
-      .PWDATA (hdl_slv_agnt_intf.PWDATA),
-      .PSTRB  (hdl_slv_agnt_intf.PSTRB),
-      .PPROT  (hdl_slv_agnt_intf.PPROT)
+      .PPROT  (hdl_slv_agnt_intf.PPROT),
+
+      .PWDATA(hdl_slv_agnt_intf.PWDATA),
+      .PSTRB (hdl_slv_agnt_intf.PSTRB)
+
   );
 
   // setting the virtual handles of the BFMs into the configuration database!

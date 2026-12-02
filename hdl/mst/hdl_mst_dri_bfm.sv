@@ -13,7 +13,7 @@ interface hdl_mst_dri_bfm
     input bit PSLVERR,
 
     // mst output signals
-    output apb_psel_t PSELX,  // slave select, when asserted indicates the start of the transaction
+    output apb_pselx_t PSELX,  // slave select, when asserted indicates the start of the transaction
     output bit PENABLE,  // low indicates the first cycle of the transaction (setup state
     output apb_addr_t PADDR,  // address to write to or read from
     output bit PWRITE,  // 0: read, 1: write
@@ -68,6 +68,7 @@ interface hdl_mst_dri_bfm
   ////////////////////////////////////////////////////////////////////////////// 
   task dri_setup_state(inout tnx_struct req);
 
+    @(posedge PCLK);
     PSELX <= req.pselx;
     PENABLE <= 1'b0;  // 1st cycle is low indicates the first cycle of the transaction (setup state)
     PADDR <= req.paddr;
@@ -77,7 +78,7 @@ interface hdl_mst_dri_bfm
     if (req.pwrite == WRITE) begin // it is a write transaction, so we need to drive PWDATA and PSTRB
       PWDATA <= req.pwdata;
       PSTRB  <= req.pstrb;
-    end else begin  // it is a read transaction, so we don't need to drive PWDATA and PSTRB
+    end else begin  // it is a read transaction, so PWDATA and PSTRB are 0
       // it is also constrained in the hvl_mst_tnx class ! 
       PWDATA <= '0;
       PSTRB  <= '0;

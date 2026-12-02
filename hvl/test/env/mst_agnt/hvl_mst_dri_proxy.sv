@@ -85,13 +85,13 @@ endfunction : connect_phase
 // Description : 
 //////////////////////////////////////////////////////////////////////////////
 task hvl_mst_dri_proxy::run_phase(uvm_phase phase);
-  apb_psel_t previous_pselx;
+  apb_pselx_t previous_pselx;
   bit same_slave;
 
   super.run_phase(phase);
   previous_pselx = '0;
 
-  // the below stmn will be driven once  
+  // the below stmnt will be driven once  
   // drive the presetn
   hdl_mst_dri_bfm_hndl.dri_presetn();
 

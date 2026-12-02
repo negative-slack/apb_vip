@@ -30,6 +30,9 @@ class hvl_mst_tnx extends uvm_sequence_item;
     `uvm_field_int(pslverr, UVM_ALL_ON);
   `uvm_object_utils_end
 
+  // Handle to the class hvl_mst_agnt_config
+  hvl_mst_agnt_config hvl_mst_agnt_cfg_hndl;
+
   extern function new(string name = "hvl_mst_tnx");
 
   constraint pselx_c {$countones(pselx) == 1;}

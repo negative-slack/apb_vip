@@ -1,6 +1,11 @@
 `ifndef __APB_IF__
 `define __APB_IF__ 
 
+//---------------------------------------------------------------------
+// Interface : apb_if
+// Description : Declaration of the pin level signals for apb interface
+//---------------------------------------------------------------------
+
 interface apb_if
   import apb_vip_pkg::*;
 (
@@ -9,7 +14,7 @@ interface apb_if
 );
 
   // below are the control signals of a single transaction
-  apb_psel_t PSELX;  // slave select, when asserted indicates the start of the transaction
+  apb_pselx_t PSELX;  // slave select, when asserted indicates the start of the transaction
   bit PENABLE;  // low indicates the first cycle of the transaction (setup state), and must be 1 in the following cycle > which indicates the 2nd/subsequent cycle (access state) of the apb protocol
   apb_addr_t PADDR;  // address to write to or read from
   bit PWRITE;  // 0: read, 1: write

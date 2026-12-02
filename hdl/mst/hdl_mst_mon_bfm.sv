@@ -9,20 +9,22 @@ interface hdl_mst_mon_bfm
 
     input bit PREADY,
     input apb_data_t PRDATA,
-    input pslverr_enum PSLVERR,
+    input bit PSLVERR,
 
     input apb_pselx_t PSELX,  // slave select, when asserted indicates the start of the transaction
     input bit PENABLE,  // low indicates the first cycle of the transaction (setup state)
     input apb_addr_t PADDR,  // address to write to or read from
-    input pwrite_enum PWRITE,  // 0: read, 1: write
+    input bit PWRITE,  // 0: read, 1: write
+    input apb_pprot_t PPROT,  // protection type of the transaction
+
     input apb_data_t PWDATA,  // write data value
-    input apb_strb_t PSTRB,  // write strobe; indicates which byte lane to update during a write transaction (16 diff choice)
-    input apb_pprot_t PPROT  // protection type of the transaction
+    input apb_strb_t PSTRB  // write strobe; indicates which byte lane to update during a write transaction (16 diff choice)
+
 );
 
   //////////////////////////////////////////////////////////////////////////////
-  // Variable: a hvl_mst_dri_proxy_hndl
-  // Description : Creating the handle for the hvl_mst_proxy_monitor
+  // Variable: a hvl_mst_mon_proxy_hndl
+  // Description : Creating the handle for the hvl_mst_mon_proxy
   hvl_mst_mon_proxy hvl_mst_mon_proxy_hndl;
   //////////////////////////////////////////////////////////////////////////////
 
@@ -35,7 +37,7 @@ interface hdl_mst_mon_bfm
     `uvm_info(get_full_name(), "SYSTEM RESET ACTIVATED", UVM_MEDIUM);
 
     @(posedge PRESETn);
-    `uvm_info(get_full_name(), "SYSTEM RESET DEACTIVATED", UVM_MEDIUM);
+    `uvm_info(get_full_name(), "SYSTEM RESET DE-ACTIVATED", UVM_MEDIUM);
   endtask : mon_presetn
 
   //////////////////////////////////////////////////////////////////////////////
@@ -51,33 +53,28 @@ interface hdl_mst_mon_bfm
     while (($countones(
         PSELX
     ) != 1)  // NO SLAVE IS SELECTED
-    || (PENABLE != 1'b1)) // NOT EVEN IN THE ACCESS STATE 
+    || (PENABLE != 1'b1)  // NOT EVEN IN THE ACCESS STATE 
+    || (PREADY != 1'b1)) // WE ARE IN THE ACCESS STATE, IS PREADY HIGH ?
     begin
       @(negedge PCLK);
-    end
-
-    // why i am incrementing the here if i already have it incremented in the hdl dri bfm ?   
-    // WE ARE IN THE ACCESS STATE, IS PREADY HIGH ?
-    while (PREADY != 1'b1) begin  // SLAVE IS NOT READY, WAIT STATE DETECTED
-      @(negedge PCLK);
-      req.num_of_wait_states++;
+      // req.num_of_wait_states++; // why i am incrementing the here if i already have it incremented in the hdl dri bfm ? 
     end
 
     `uvm_info(get_full_name(), $sformat(
               "PSELX = %0b, PENABLE = %0b, PREADY = %0b", req.pselx, req.penable, req.pready),
               UVM_MEDIUM);
-    req.pselx  = PSELX;
+    req.pselx   = PSELX;
 
-    req.paddr  = PADDR;
-    req.pwrite = PWRITE;
-    req.pprot  = PPROT;
+    req.paddr   = PADDR;
+    req.pwrite  = PWRITE;
+    req.pprot   = PPROT;
+    req.pslverr = PSLVERR;
 
     if (PWRITE == WRITE) begin
-      req.pwdata = PWDATA;
-      req.pstrb  = PSTRB;
+      req.pwdata = PWDATA;  // only sample the write data if it is a write transaction
+      req.pstrb  = PSTRB;  // only sample the write strobe if it is a write transaction
     end else begin
-      req.rdata   = PRDATA;
-      req.pslverr = PSLVERR;
+      req.rdata = PRDATA;  // only sample the read data if it is a read transaction
     end
 
     `uvm_info(get_full_name(), $sformatf("Sampled transaction: %0p", req), UVM_MEDIUM);

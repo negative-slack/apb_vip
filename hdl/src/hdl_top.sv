@@ -28,15 +28,15 @@ module hdl_top;
     reset_n = 1'b1;  // t = 0
     #15;
     reset_n = 1'b0;  // t = 15
-    repeat (2) begin
+    repeat (1) begin
       @(posedge clk);
     end
-    reset_n = 1'b1;  // t = 30
+    reset_n = 1'b1;  // t = 20
   end
 
   initial begin
     $dumpfile("hdl_top.vcd");
-    $dumpvars(0, top);
+    $dumpvars(0, hdl_top);
   end
 
   apb_if intf_slv[`__NUM_OF_SLAVES__] (
@@ -51,7 +51,6 @@ module hdl_top;
 
   hdl_mst_agnt_bfm hdl_mst_agnt_bfm_h (.hdl_mst_agnt_intf(intf_mst));
 
-  // Intermediate nets, so the return mux can use a normal loop
   bit        [`__NUM_OF_SLAVES__-1:0] pready_s;
   apb_data_t [`__NUM_OF_SLAVES__-1:0] prdata_s;
   bit        [`__NUM_OF_SLAVES__-1:0] pslverr_s;
@@ -61,18 +60,19 @@ module hdl_top;
 
     hdl_slv_agnt_bfm #(.SLV_ID(i)) hdl_slv_agnt_bfm_hndl (.hdl_slv_agnt_intf(intf_slv[i]));
 
-    assign intf_slv[i].pselx = intf_mst.pselx[i];
+    assign intf_slv[i].pselx   = intf_mst.pselx[i];
     assign intf_slv[i].penable = intf_mst.penable;
 
-    assign intf_slv[i].paddr = intf_mst.paddr;
-    assign intf_slv[i].pwrite = intf_mst.pwrite;
-    assign intf_slv[i].pwdata = intf_mst.pwdata;
-    assign intf_slv[i].pstrb = intf_mst.pstrb;
-    assign intf_slv[i].pprot = intf_mst.pprot;
+    assign intf_slv[i].paddr   = intf_mst.paddr;
+    assign intf_slv[i].pwrite  = intf_mst.pwrite;
+    assign intf_slv[i].pprot   = intf_mst.pprot;
 
-    assign pready_s[i] = intf_slv[i].pready;
-    assign pslverr_s[i] = intf_slv[i].pslverr;
-    assign prdata_s[i] = intf_slv[i].prdata;
+    assign intf_slv[i].pwdata  = intf_mst.pwdata;
+    assign intf_slv[i].pstrb   = intf_mst.pstrb;
+
+    assign pready_s[i]         = intf_slv[i].pready;
+    assign pslverr_s[i]        = intf_slv[i].pslverr;
+    assign prdata_s[i]         = intf_slv[i].prdata;
   end
 
   always_comb begin
