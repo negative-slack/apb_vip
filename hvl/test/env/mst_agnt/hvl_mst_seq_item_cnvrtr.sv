@@ -31,6 +31,7 @@ function void hvl_mst_seq_item_cnvrtr::from_class(input hvl_mst_tnx i_conv,
 
   $cast(o_conv.prdata, i_conv.prdata);
   $cast(o_conv.pslverr, i_conv.pslverr);
+
   $cast(o_conv.num_of_wait_states, i_conv.num_of_wait_states);
   
 endfunction : from_class
@@ -46,6 +47,7 @@ function void hvl_mst_seq_item_cnvrtr::to_class(input tnx_struct i_conv, output 
 
   $cast(o_conv.prdata, i_conv.prdata);
   $cast(o_conv.pslverr, i_conv.pslverr);
+  
   $cast(o_conv.num_of_wait_states, i_conv.num_of_wait_states);
 endfunction : to_class
 

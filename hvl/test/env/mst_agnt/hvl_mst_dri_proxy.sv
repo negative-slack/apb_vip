@@ -14,6 +14,8 @@ class hvl_mst_dri_proxy extends uvm_driver #(hvl_mst_tnx);
   //////////////////////////////////////////////////////////////////////////////
   hvl_mst_tnx hvl_tnx_hndl;
 
+  tnx_struct tnx_struct_h;
+
   //////////////////////////////////////////////////////////////////////////////
   // Variable : hdl_mst_dri_bfm_hndl
   // Description : Handle to the interface hdl_mst_dri_bfm
@@ -34,7 +36,7 @@ class hvl_mst_dri_proxy extends uvm_driver #(hvl_mst_tnx);
 
   extern function void connect_phase(uvm_phase phase);
 
-  extern function void run_phase(uvm_phase phase);
+  extern task run_phase(uvm_phase phase);
 
 endclass : mst_dri_proxy
 
@@ -82,31 +84,33 @@ endfunction : connect_phase
 // Method name : run_phase 
 // Description : 
 //////////////////////////////////////////////////////////////////////////////
-function void run_phase(uvm_phase phase);
-  super.run_phase(phase);
+task hvl_mst_dri_proxy::run_phase(uvm_phase phase);
+  apb_psel_t previous_pselx;
+  bit same_slave;
 
+  super.run_phase(phase);
+  previous_pselx = '0;
+
+  // the below stmn will be driven once  
   // drive the presetn
   hdl_mst_dri_bfm_hndl.dri_presetn();
 
-  // drive the idle_state
-  hdl_mst_dri_bfm_hndl.dri_idle_state();
-
   forever begin
 
-    tnx_struct tnx_struct_h;
     seq_item_port.get_next_item(req);
+    `uvm_info(get_type_name(), $sformatf("hvl_mst_tnx_req \n %s", req.sprint()), UVM_HIGH);
 
-    // convert class to struct_packed to be passed to the hdl_mst_dri_bfm 
     mst_seq_item_cnvrt::from_class(req, tnx_struct_h);
+    `uvm_info(get_type_name(), $sformatf("tnx_struct_h : \n %p", tnx_struct_h), UVM_HIGH);
 
-    hdl_mst_dri_bfm_hndl.drive_tnx(tnx_struct_h);
+    same_slave = tnx_struct_h.pselx == previous_pselx; // IS IT BACK TO BACK TRANSACTION OR NOT ?
+    hdl_mst_dri_bfm_hndl.dri_main(tnx_struct_h, same_slave);
 
-    // convert struct_packed back to class to be passed to the hvl_mst_mon_proxy 
-    mst_seq_item_cnvrt::to_class(tnx_struct_h, req);
+    previous_pselx = tnx_struct_h.pselx;
 
     seq_item_port.item_done();
   end
 
-endfunction : run_phase
+endtask : run_phase
 
 `endif

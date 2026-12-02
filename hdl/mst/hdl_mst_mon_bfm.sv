@@ -56,6 +56,7 @@ interface hdl_mst_mon_bfm
       @(negedge PCLK);
     end
 
+    // why i am incrementing the here if i already have it incremented in the hdl dri bfm ?   
     // WE ARE IN THE ACCESS STATE, IS PREADY HIGH ?
     while (PREADY != 1'b1) begin  // SLAVE IS NOT READY, WAIT STATE DETECTED
       @(negedge PCLK);
@@ -69,6 +70,7 @@ interface hdl_mst_mon_bfm
 
     req.paddr  = PADDR;
     req.pwrite = PWRITE;
+    req.pprot  = PPROT;
 
     if (PWRITE == WRITE) begin
       req.pwdata = PWDATA;
@@ -77,8 +79,6 @@ interface hdl_mst_mon_bfm
       req.rdata   = PRDATA;
       req.pslverr = PSLVERR;
     end
-
-    req.pprot = PPROT;
 
     `uvm_info(get_full_name(), $sformatf("Sampled transaction: %0p", req), UVM_MEDIUM);
 

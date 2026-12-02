@@ -8,8 +8,8 @@ module hdl_top;
 
   import apb_vip_pkg::*;
 
-  bit pclk;
-  bit presetn;
+  bit clk;
+  bit reset_n;
 
   localparam CLK_CYCLE = 10;
 
@@ -17,21 +17,21 @@ module hdl_top;
   // Generation of system clock with a clk cyle of 10 timeunits
   //-------------------------------------------------------
   initial begin
-    pclk = 1'b0;
+    clk = 1'b0;
     forever begin
       #(CLK_CYCLE / 2);
-      pclk = ~pclk;
+      clk = ~clk;
     end
   end
 
   initial begin
-    presetn = 1'b1;  // t = 0
+    reset_n = 1'b1;  // t = 0
     #15;
-    presetn = 1'b0;  // t = 15
+    reset_n = 1'b0;  // t = 15
     repeat (2) begin
-      @(posedge pclk);
+      @(posedge clk);
     end
-    presetn = 1'b1;  // t = 30
+    reset_n = 1'b1;  // t = 30
   end
 
   initial begin
@@ -40,13 +40,13 @@ module hdl_top;
   end
 
   apb_if intf_slv[`__NUM_OF_SLAVES__] (
-      .PCLK(pclk),
-      .PRESETn(presetn)
+      .clk(clk),
+      .reset_n(reset_n)
   );
 
   apb_if intf_mst (
-      .PCLK(pclk),
-      .PRESETn(presetn)
+      .clk(clk),
+      .reset_n(reset_n)
   );
 
   hdl_mst_agnt_bfm hdl_mst_agnt_bfm_h (.hdl_mst_agnt_intf(intf_mst));
@@ -59,7 +59,7 @@ module hdl_top;
   // Master -> slave: one generate block per slave
   for (genvar i = 0; i < `__NUM_OF_SLAVES__; i++) begin
 
-    hdl_slv_agnt_bfm #(.SLV_ID(i)) hdl_slv_agnt_bfm_hndl (.hdl_slv_agnt_intf(intf_slv(i)));
+    hdl_slv_agnt_bfm #(.SLV_ID(i)) hdl_slv_agnt_bfm_hndl (.hdl_slv_agnt_intf(intf_slv[i]));
 
     assign intf_slv[i].pselx = intf_mst.pselx[i];
     assign intf_slv[i].penable = intf_mst.penable;
