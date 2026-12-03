@@ -1,12 +1,12 @@
-`ifndef __HVL_MST_SEQUENCER__
-`define __HVL_MST_SEQUENCER__ 
+`ifndef __HVL_MST_SEQR__
+`define __HVL_MST_SEQR__ 
 
-class hvl_mst_sequencer extends uvm_sequencer #(hvl_mst_tnx);
+class hvl_mst_seqr extends uvm_sequencer #(hvl_mst_tnx);
 
   //////////////////////////////////////////////////////////////////////////////
   // Declaration of component utils to register with factory 
   //////////////////////////////////////////////////////////////////////////////
-  `uvm_component_utils(hvl_mst_sequencer);
+  `uvm_component_utils(hvl_mst_seqr);
 
   //////////////////////////////////////////////////////////////////////////////
   // Variable : hdl_mst_agnt_cfg_hndl
@@ -16,13 +16,14 @@ class hvl_mst_sequencer extends uvm_sequencer #(hvl_mst_tnx);
 
   extern function new(string name = "", uvm_component parent);
 
-endclass : hvl_mst_sequencer
+endclass : hvl_mst_seqr
+
 //////////////////////////////////////////////////////////////////////////////
 // Method name : new 
 // Description : constructor 
 //////////////////////////////////////////////////////////////////////////////
-function hvl_mst_sequencer::new(string name = "hvl_mst_sequencer", uvm_component parent);
+function hvl_mst_seqr::new(string name = "hvl_mst_seqr", uvm_component parent);
   super.new(name, parent);
-endfunction
+endfunction : new
 
 `endif

@@ -28,8 +28,8 @@
 `endif
 
 // byte addressed memory
-`ifndef __SLAVE_MEMORY_WIDTH__
-`define __SLAVE_MEMORY_WIDTH__ 8
+`ifndef __MEMORY_WIDTH__
+`define __MEMORY_WIDTH__ 8
 `endif
 
 // 4 bytes of gap between each slave memory

@@ -73,7 +73,7 @@ package apb_vip_pkg;
 
     apb_addr_t  paddr;   // 32 bits for address
     pwrite_enum pwrite;  // 1 bit for read/write
-    apb_pprot_t pprot;   // 3 bits for protection type
+    pprot_enum pprot;   // 3 bits for protection type
     apb_data_t  pwdata;  // 32 bits for write data
     apb_strb_t  pstrb;   // 16 bits for write strobe
 
