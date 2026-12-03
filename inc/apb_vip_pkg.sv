@@ -12,6 +12,8 @@ package apb_vip_pkg;
   typedef logic [`__APB_STRB_WIDTH__-1:0] apb_strb_t;
   typedef logic [`__APB_PPROT_WIDTH__-1:0] apb_pprot_t;
 
+  typedef logic [`__MEMORY_WIDTH__-1:0] apb_mem_t;
+
   typedef enum bit {
     READ  = 1'b0,
     WRITE = 1'b1
@@ -73,7 +75,7 @@ package apb_vip_pkg;
 
     apb_addr_t  paddr;   // 32 bits for address
     pwrite_enum pwrite;  // 1 bit for read/write
-    pprot_enum pprot;   // 3 bits for protection type
+    pprot_enum  pprot;   // 3 bits for protection type
     apb_data_t  pwdata;  // 32 bits for write data
     apb_strb_t  pstrb;   // 16 bits for write strobe
 

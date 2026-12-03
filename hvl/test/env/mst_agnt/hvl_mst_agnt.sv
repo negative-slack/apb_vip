@@ -1,7 +1,6 @@
 `ifndef __HVL_MST_AGNT__
 `define __HVL_MST_AGNT__ 
 
-
 class hvl_mst_agnt extends uvm_agent;
 
   `uvm_component_utils(hvl_mst_agnt);

@@ -14,9 +14,11 @@ class hvl_slv_agnt_config extends uvm_object;
   apb_addr_t slv_min_addr;
   apb_addr_t slv_max_addr;
 
-  bit [`__MEMORY_WIDTH__-1:0] slv_mem[(`__SLAVE_MEMORY_SIZE_IN_KB__+`__SLAVE_MEMORY__GAP__):0];
+  apb_mem_t slv_mem[0:(2**10)*`__SLAVE_MEMORY_SIZE_IN_KB__];
+  apb_mem_t slv_mem[longint];
 
   extern function new(string name = "hvl_slv_agnt_config");
+  extern task slv_mem_task(apb_addr_t slv_addr, apb_data_t data);
 
 endclass : hvl_slv_agnt_config
 
@@ -27,4 +29,8 @@ endclass : hvl_slv_agnt_config
 function void hvl_slv_agnt_config::new(string name = "hvl_slv_agnt_config");
   super.new(name);
 endfunction : new
+
+task hvl_slv_agnt_config::slv_mem_task(apb_addr_t slv_addr, apb_data_t data);
+  slv_mem[slv_addr] = data;
+endtask : slv_mem_task
 `endif
